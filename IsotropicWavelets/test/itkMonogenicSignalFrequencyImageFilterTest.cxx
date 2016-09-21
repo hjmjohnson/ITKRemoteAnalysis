@@ -26,12 +26,12 @@
 #include <itkComplexToRealImageFilter.h>
 //Visualize for dev/debug purposes. Set in cmake file. Require VTK
 #if ITK_VISUALIZE_TESTS != 0
-#include "itkView3DImage.h"
+#include "itkViewImage.h"
 #endif
 using namespace std;
 using namespace itk;
 
-int itkMonogenicSignalFrequencyImageFilterTest(int argc, char** argv)
+int itkMonogenicSignalFrequencyImageFilterTest(int argc, char* argv[])
 {
   if( argc != 3 )
     {
