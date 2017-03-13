@@ -47,27 +47,20 @@ int runWaveletFrequencyFilterBankGeneratorTest( const std::string& inputImage,
                                                 const unsigned int& inputBands)
 {
   const unsigned int Dimension = VDimension;
-
   typedef float                               PixelType;
   typedef itk::Image< PixelType, Dimension >  ImageType;
   typedef itk::ImageFileReader< ImageType >   ReaderType;
 
   typename ReaderType::Pointer reader = ReaderType::New();
-
   reader->SetFileName( inputImage );
-
   reader->Update();
-
   reader->UpdateLargestPossibleRegion();
 
   // Perform FFT on input image.
   typedef itk::ForwardFFTImageFilter<ImageType> FFTFilterType;
   typename FFTFilterType::Pointer fftFilter = FFTFilterType::New();
-
   fftFilter->SetInput(reader->GetOutput());
-
   fftFilter->Update();
-
   typedef typename FFTFilterType::OutputImageType ComplexImageType;
 
   typedef TWaveletFunction WaveletFunctionType;
@@ -75,12 +68,9 @@ int runWaveletFrequencyFilterBankGeneratorTest( const std::string& inputImage,
     WaveletFilterBankType;
 
   typename WaveletFilterBankType::Pointer forwardFilterBank = WaveletFilterBankType::New();
-
   unsigned int highSubBands = inputBands;
   forwardFilterBank->SetHighPassSubBands( highSubBands );
-
   forwardFilterBank->SetSize( fftFilter->GetOutput()->GetLargestPossibleRegion().GetSize() );
-
   forwardFilterBank->Update();
   // forwardFilterBank->Print(std::cout);
 
