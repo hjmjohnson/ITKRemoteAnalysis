@@ -29,49 +29,10 @@ namespace itk
  *
  * This class is a specialization of ImageRegionConstIteratorWithIndex,
  * adding method GetFrequencyBins to give the frequency bins corresponding to image indices, and GetFrequency to get the frequency of the bin.
- * The frequency bins depends on the image size. The default assumes that the image to iterate over is
- * the output of a forward FFT filter, where the first index corresponds to 0 frequency, and Nyquist Frequencies are
- * in the middle, between positive and negative frequencies.
+ * 
+ * This iterator assumes that the image is already in the frequency domain, so GetFrequencyBin is a wrap around GetIndex(), and GetFrequency is a wrap around Get().
  *
- * This class can be specialized further to iterate over other frequency
- * layouts, for example shifted images (where 0 frequency is in the middle of the image, and Nyquist are in the border).
- * For different layout, use other frequency iterator.
- *
- * This iterator is for the frequency layout that results from applying a FFT (vnl or fftw) to an image.
- * The default ImageInformation is: Origin = {{0}}, Spacing = {{1}}.
- * In this case the frequency values will be in the range: [-1/2, 1/2] Hz
- * Or [-pi, pi] rad/s
- * To modify those ranges:
- * a) Avoid modifying the origin. The origin index always corresponds to zero frequency after a FFT.
- *    The range should be always centered around zero.
- * b) The spacing control the range of frequencies (always around zero).
- *    If the spacing is = {{0.5}} we get a frequency range of [-1/4, 1/4] or [-pi/2, pi/2].
- *
- * The frequency layout is assumed to be: where fs is frequency sampling, or frequency spacing (1.0 by default).
- * If N is even:
- * Nyquist frequency at index=N/2 is shared between + and - regions.
- * <------------positive f ---------------><------------negative f-------------->
- * 0(DC) fs/N 2*fs/N  ... (N/2 -1)*fs/N  fs/2   -(N/2-1)*fs/N  ...  -2*fs/N  -fs/N
- *
- * Example: Size 6:
- * +    |     -
- * ------------
- *      0       <-- DC Component (0 freq)
- * 1    |     5
- * 2    |     4
- *      3       <-- Shared between regions, unique Nyquist.
- *
- * If N is odd:
- * Nyquist frequency is not represented but there are simmetric largest frequencies at index=N/2, N/2 +1
- * <----------positive f ---------------><------------negative f----------------->
- * 0(DC) fs/N 2*fs/N  ...... fs/2*(N-1)/N    -fs/2*(N-1)/N  ...    -2*fs/N  -fs/N
- *
- * Example: Size 5:
- * +    |     -
- * ------------
- *      0       <-- DC Component (0 freq)
- * 1    |     4
- * 2    |     3 <-- Absolute Largest Frequency bins (+, -)
+ * For a different layout, use other frequency iterator.
  *
  * Please see ImageRegionConstIteratorWithIndex for more information.
  * \sa ForwardFFTImageFilter
@@ -161,52 +122,19 @@ public:
   };
 
   /*
-   * Image Index [0, N] returns [0 to N/2] (positive) union [-N/2 + 1, -1] (negative). So index N/2 + 1 returns the bin -N/2 + 1.
-   * If first index of the image is not zero, it stills returns values in the same range.
+   * The image is in the frequency domain already, return the index.
    */
   IndexType GetFrequencyBin() const
   {
-    IndexType freqInd;
-
-    freqInd.Fill(0);
-    for (unsigned int dim = 0; dim < TImage::ImageDimension; dim++)
-      {
-      if (this->m_PositionIndex[dim] <= m_HalfIndex[dim])
-        {
-        freqInd[dim] = this->m_PositionIndex[dim] - this->m_MinIndex[dim];
-        }
-      else //  -. From -N/2 + 1 (Nyquist if even) to -1 (-df in frequency)
-        {
-        freqInd[dim] = this->m_PositionIndex[dim] - (this->m_MaxIndex[dim] + 1);
-        }
-      }
-    return freqInd;
+    return this->GetIndex();
   }
 
-  /** Note that this method is independent of the region in the constructor.
-   * It takes into account the ImageInformation of the Image in the frequency domain.
-   * This iterator is for the frequency layout that results from applying a FFT (vnl or fftw) to an image.
-   * If your image has a different layout, use other frequency iterator.
-   * The default ImageInformation is: Origin = {{0}}, Spacing = {{1}}.
-   * In this case the frequency values will be in the range: [-1/2, 1/2] Hz
-   * Or [-pi, pi] rad/s
-   * To modify those ranges:
-   * a) Avoid modifying the origin. The origin index always corresponds to zero frequency after a FFT.
-   *    The range should be always centered around zero.
-   * b) The spacing control the range of frequencies (always around zero).
-   *    If the spacing is = {{0.5}} we get a frequency range of [-1/4, 1/4] or [-pi/2, pi/2].
+  /* Equivalent to Get(), but the result is cast to FrequencyType.
    */
   FrequencyType GetFrequency() const
   {
-    FrequencyType freq;
-    IndexType     freqInd = this->GetFrequencyBin();
-
-    for (unsigned int dim = 0; dim < TImage::ImageDimension; dim++)
-      {
-      freq[dim] = this->m_FrequencyOrigin[dim]
-        + this->m_FrequencySpacing[dim] * freqInd[dim];
-      }
-    return freq;
+    // FrequencyType freq;
+    return static_cast<FrequencyType>(this->Get());
   }
 
   FrequencyValueType GetFrequencyModuloSquare() const
@@ -221,24 +149,7 @@ public:
     return w2;
   }
 
-  /**
-   * Index corresponding to the first highest frequency (Nyquist) after a FFT transform.
-   * If the size of the image is even, the Nyquist frequency = fs/2 is unique and shared
-   * between positive and negative frequencies.
-   * If odd, Nyquist frequency is not represented, but there is still a largest frequency at this index
-   * = fs/2 * (N-1)/N.
-   */
-  itkGetConstReferenceMacro(HalfIndex, IndexType);
-  void SetHalfIndex(const IndexType halfIndex)
-    {
-    this->m_HalfIndex = halfIndex;
-    };
-  /** Default to first index of the largest possible Region. */
-  itkGetConstReferenceMacro(MinIndex, IndexType);
-  /** Default to UpperIndex of the largest possible Region. */
-  itkGetConstReferenceMacro(MaxIndex, IndexType);
-
-  /** Origin of frequencies is zero for FFT output. */
+  /** Origin of frequencies is set to be equal to m_Image->GetOrigin(). */
   itkGetConstReferenceMacro(FrequencyOrigin, FrequencyType);
   void SetFrequencyOrigin(const FrequencyType frequencyOrigin)
     {
@@ -258,30 +169,10 @@ private:
    * Called at constructors.  */
   void InitIndices()
   {
-    this->m_MinIndex =
-      this->m_Image->GetLargestPossibleRegion().GetIndex();
-    this->m_MaxIndex =
-      this->m_Image->GetLargestPossibleRegion().GetUpperIndex();
-    FrequencyType samplingFrequency;
-    for (unsigned int dim = 0; dim < ImageType::ImageDimension; dim++)
-      {
-      this->m_HalfIndex[dim] = static_cast<FrequencyValueType>(
-          this->m_MinIndex[dim] + std::ceil( (this->m_MaxIndex[dim] - this->m_MinIndex[dim] ) / 2.0 )
-          );
-      // Set frequency metadata.
-      // Origin of frequencies is zero in the standard layout of a FFT output.
-      this->m_FrequencyOrigin[dim] = 0.0; 
-      // SamplingFrequency = 1.0 / SpatialSpacing
-      samplingFrequency[dim] = 1.0 / this->m_Image->GetSpacing()[dim];
-      // Freq_BinSize = SamplingFrequency / Size
-      this->m_FrequencySpacing[dim] = samplingFrequency[dim]
-        / this->m_Image->GetLargestPossibleRegion().GetSize()[dim];
-      }
+    this->m_FrequencyOrigin = this->m_Image->GetOrigin();
+    this->m_FrequencySpacing = this->m_Image->GetSpacing();
   }
 
-  IndexType     m_HalfIndex;
-  IndexType     m_MinIndex;
-  IndexType     m_MaxIndex;
   FrequencyType m_FrequencyOrigin;
   FrequencyType m_FrequencySpacing;
 };
