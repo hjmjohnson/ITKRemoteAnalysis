@@ -59,13 +59,14 @@ int ScalarImageToRunLengthFeaturesImageFilterTestSeparateFeatures(int argc, char
       }
     filter->UpdateLargestPossibleRegion();
 
+    typedef itk::Image< float, 3 > imageFeatures;
+    typedef itk::VectorIndexSelectionCastImageFilter<OutputImageType, imageFeatures > IndexSelectionType;
+    IndexSelectionType::Pointer indexSelectionFilter = IndexSelectionType::New();
+    indexSelectionFilter->SetInput(filter->GetOutput());
+
     for(unsigned int i=0; i<10; i++)
       {
-      typedef itk::Image< float, 3 > imageFeatures;
-      typedef itk::VectorIndexSelectionCastImageFilter<OutputImageType, imageFeatures > IndexSelectionType;
-      IndexSelectionType::Pointer indexSelectionFilter = IndexSelectionType::New();
       indexSelectionFilter->SetIndex(i);
-      indexSelectionFilter->SetInput(filter->GetOutput());
 
       // Create and setup a writter
       typedef  itk::ImageFileWriter< imageFeatures > WriterType;
