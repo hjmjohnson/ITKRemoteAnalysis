@@ -70,21 +70,21 @@ int main(int argc, char * argv[])
   }
 
   std::cout << "Read in the following parameters:" << std::endl;
-  std::cout << "\tInputFilePath:               " << inputFileName << std::endl;
-  std::cout << "\tOutputPreprocessed:          " << outputPreprocessedFileName << std::endl;
-  std::cout << "\tOutputMeasure:               " << outputMeasureFileName << std::endl;
+  std::cout << "  InputFilePath:               " << inputFileName << std::endl;
+  std::cout << "  OutputPreprocessed:          " << outputPreprocessedFileName << std::endl;
+  std::cout << "  OutputMeasure:               " << outputMeasureFileName << std::endl;
   if (enhanceBrightObjects == 1) {
-    std::cout << "\tSetEnhanceBrightObjects:     " << "Enhancing bright objects" << std::endl;
+    std::cout << "  SetEnhanceBrightObjects:     " << "Enhancing bright objects" << std::endl;
   } else {
-    std::cout << "\tSetEnhanceBrightObjects:     " << "Enhancing dark objects" << std::endl;
+    std::cout << "  SetEnhanceBrightObjects:     " << "Enhancing dark objects" << std::endl;
   }
   if (parameterSetToImplement == 1) {
-    std::cout << "\tUseImplementationParameters: " << "Using implementation parameters" << std::endl;
+    std::cout << "  UseImplementationParameters: " << "Using implementation parameters" << std::endl;
   } else {
-    std::cout << "\tUseImplementationParameters: " << "Using journal article parameter" << std::endl;
+    std::cout << "  UseImplementationParameters: " << "Using journal article parameters" << std::endl;
   }
-  std::cout << "\tNumberOfSigma:               " << numberOfSigma << std::endl;
-  std::cout << "\tSigmas:                      " << sigmaArray << std::endl;
+  std::cout << "  NumberOfSigma:               " << numberOfSigma << std::endl;
+  std::cout << "  Sigmas:                      " << sigmaArray << std::endl;
   std::cout << std::endl;
 
   /* Setup Types */
@@ -139,7 +139,7 @@ int main(int argc, char * argv[])
   measureWriter->SetInput(multiScaleFilter->GetOutput());
   measureWriter->SetFileName(outputMeasureFileName);
 
-  std::cout << "Writing out measure" << std::endl;
+  std::cout << "Writing results to " << outputMeasureFileName << std::endl;
   measureWriter->Write();
 
   return EXIT_SUCCESS;
