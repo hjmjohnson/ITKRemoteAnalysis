@@ -1,7 +1,6 @@
 ITKPerformanceBenchmarking
-==========================
 
-.. image:: https://github.com/InsightSoftwareConsortium/ITKPerformanceBenchmarking/workflows/Build,%20test,%20package/badge.svg
+image:: https://github.com/InsightSoftwareConsortium/ITKPerformanceBenchmarking/workflows/Build,%20test,%20package/badge.svg
 
 Real-world tests to benchmark ITK performance.
 
@@ -11,13 +10,15 @@ minimize the impact of other processes running on the system.
 These classes are used by a suite of example ITK benchmarks to quantify toolkit
 performance.
 
-For more information, see the `Insight Journal article <https://hdl.handle.net/10380/3557>`_::
+For more information, see::
 
+```txt
   McCormick M., Kang H.J., Barre S.
   Performance Benchmarking the Insight Toolkit
   The Insight Journal. January-December. 2016.
   https://hdl.handle.net/10380/3557
   https://insight-journal.org/browse/publication/972
+```
 
 Since ITK 4.11.0, this module is available in the ITK source tree as a Remote
 module.  To enable it, set::
