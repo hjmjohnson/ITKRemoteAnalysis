@@ -4,13 +4,14 @@ Consolidated ITK remote modules for the Analysis domain.
 
 ## Modules
 
-- **TextureFeatures**
-- **BoneMorphometry**
-- **BoneEnhancement**
-- **Thickness3D**
-- **IsotropicWavelets**
-- **RANSAC**
-- **PerformanceBenchmarking**
+- **TextureFeatures** — GLCM and run-length texture analysis
+- **BoneMorphometry** — Quantitative bone structure metrics
+- **BoneEnhancement** — Multi-scale vessel/bone enhancement
+- **Thickness3D** — Local thickness computation
+- **IsotropicWavelets** — Isotropic wavelet decomposition
+- **RANSAC** — Random Sample Consensus model fitting
+- **PerformanceBenchmarking** — ITK pipeline benchmarking utilities
+- **StructuralSimilarity** — SSIM image quality metric (Wang et al., 2004)
 
 ## Building
 
