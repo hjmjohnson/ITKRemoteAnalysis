@@ -30,6 +30,7 @@ namespace itk
 /**
  * \class StructuralSimilarityImageFilter
  * \brief Computes the Structural Similarity Index Measure (SSIM) between two images.
+ * \ingroup StructuralSimilarity
  *
  * This filter computes the Structural Similarity Index Measure
  * \cite wang2004image between two input images of identical geometry.  The
